@@ -35,7 +35,7 @@ Alle Daten liegen in `localStorage` dieses Browsers. Es gibt keinen zentralen Se
 ```js
 const CONFIG = {
   name: 'Violet Store',
-  repo: 'https://github.com/DEIN-NAME/violet-store',
+  repo: 'https://github.com/Aizen5osuke/violet-store',
   version: '1.0.0'
 };
 ```
