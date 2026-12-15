@@ -73,7 +73,7 @@ Vollständige Übersetzungen sind für **Deutsch** und **Englisch** hinterlegt. 
 ```js
 const CONFIG = {
   name: 'Violet Store',
-  repo: 'https://github.com/DEIN-NAME/violet-store',
+  repo: 'https://github.com/Aizen5osuke/violet-store',
   version: '1.1.0'
 };
 ```
