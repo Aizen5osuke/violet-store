@@ -1,0 +1,1623 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#faf9ff" media="(prefers-color-scheme: light)">
+<meta name="description" content="Kostenloser Open-Source Store für Apps. Entdecken und veröffentlichen ohne Gebühren.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Violet Store">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="icon" type="image/png" href="favicon.png">
+<title>Violet Store</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--a:#8b5cf6;--s1:#0a0a0f;--s2:#13131b;--bd:#1f1f2b;--tx:#f5f3ff;--mu:#8b87a1;--e:cubic-bezier(.22,1,.36,1);--bg:#000;--hero-tx:#c1bcd9}
+html.light{--s1:#f4f2fb;--s2:#ebe8f6;--bd:#ddd8ec;--tx:#1a1528;--mu:#6b6580;--bg:#faf9ff;--hero-tx:#5a5470}
+*{box-sizing:border-box;margin:0}
+html{color-scheme:dark;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;text-size-adjust:100%;overflow-x:hidden;overscroll-behavior-x:none;touch-action:pan-y pinch-zoom;height:100%}
+html.light{color-scheme:light}
+body{background:var(--bg);color:var(--tx);font:15px/1.55 Manrope,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;min-height:100dvh;min-height:100vh;width:100%;overflow-x:clip;touch-action:pan-y pinch-zoom;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+a{color:inherit;text-decoration:none}
+option{background:var(--s2)}
+h1,h2,h3,h4{letter-spacing:-.02em;line-height:1.2}
+::selection{background:color-mix(in srgb,var(--a) 45%,transparent)}
+:focus-visible{outline:2px solid var(--a);outline-offset:2px}
+::-webkit-scrollbar{width:10px}::-webkit-scrollbar-thumb{background:var(--bd);border-radius:9px}
+.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.mu{color:var(--mu)}.small{font-size:13px;margin-top:14px}
+
+/* Layout */
+.app{display:grid;grid-template-columns:92px minmax(0,1fr)}
+main{width:100%;max-width:1240px;margin:auto;padding:0 32px 80px}
+.nav{position:sticky;top:0;height:100dvh;display:flex;flex-direction:column;align-items:center;gap:8px;padding:22px 0;border-right:1px solid var(--bd)}
+.logo{width:46px;height:46px;border-radius:15px;display:grid;place-items:center;font-weight:800;font-size:20px;margin-bottom:20px;background:linear-gradient(135deg,var(--a),#3b1480);box-shadow:0 10px 34px color-mix(in srgb,var(--a) 45%,transparent);color:#fff}
+.nav a{display:flex;flex-direction:column;align-items:center;gap:5px;width:100%;padding:6px 2px;font-size:11px;font-weight:600;color:var(--mu);white-space:nowrap;transition:color .3s}
+.nav a .pill{width:58px;height:32px;border-radius:16px;display:grid;place-items:center;transition:background .35s var(--e)}
+.nav a:hover .pill{background:var(--s2)}
+.nav a.on{color:var(--tx)}
+.nav a.on .pill{background:color-mix(in srgb,var(--a) 30%,transparent);animation:pop .5s var(--e)}
+@keyframes pop{from{transform:scaleX(.45);opacity:.3}}
+.top{position:sticky;top:0;z-index:10;display:flex;gap:12px;padding:20px 0 14px;background:linear-gradient(var(--bg) 72%,transparent)}
+.search{flex:1;min-width:0;display:flex;align-items:center;gap:10px;height:48px;padding:0 18px;border-radius:24px;background:var(--s2);border:1px solid transparent;transition:border-color .3s,box-shadow .45s var(--e)}
+.search:focus-within{border-color:color-mix(in srgb,var(--a) 60%,transparent);box-shadow:0 0 0 4px color-mix(in srgb,var(--a) 16%,transparent)}
+.search input{flex:1;min-width:0;background:none;border:0;outline:0}
+.search .i{color:var(--mu)}
+.user{display:flex;align-items:center;justify-content:center;gap:10px;height:48px;min-width:48px;padding:0 14px;border-radius:24px;background:var(--s2);font-weight:600;transition:background .3s,transform .35s var(--e)}
+.user:hover{background:color-mix(in srgb,var(--s2) 80%,var(--a))}.user:active{transform:scale(.96)}
+.user .i{margin:0;display:block}
+.av{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:linear-gradient(135deg,var(--a),#3b1480);color:#fff}
+
+/* Ansichten */
+.enter{animation:in .6s var(--e) both;animation-delay:calc(var(--i,0)*50ms)}
+@keyframes in{from{opacity:0;transform:translateY(12px)}}
+.h{font-size:30px;margin:12px 0 18px}
+.row-h,.bar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+.row-h .h{margin:12px 0}
+.hero{margin:8px 0 28px;padding:56px 40px;border-radius:30px;border:1px solid var(--bd);background:radial-gradient(110% 150% at 0 0,color-mix(in srgb,var(--a) 38%,var(--bg)),var(--bg) 60%);position:relative;overflow:hidden}
+.hero h1{font-size:clamp(34px,6vw,56px);max-width:12em;font-weight:800;background:linear-gradient(135deg,var(--tx),color-mix(in srgb,var(--a) 70%,var(--tx)));-webkit-background-clip:text;background-clip:text;color:transparent}
+html.light .hero h1{background:linear-gradient(135deg,#1a1528,var(--a));-webkit-background-clip:text;background-clip:text}
+.hero p{color:var(--hero-tx);max-width:32em;margin:14px 0 26px;font-size:16px}
+.hero .brand{display:inline-flex;align-items:center;gap:10px;margin-bottom:12px}
+.hero .brand .logo{width:40px;height:40px;margin:0;font-size:17px;border-radius:12px}
+
+/* Buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:46px;padding:0 22px;border-radius:23px;font-weight:700;background:var(--a);color:#fff;box-shadow:0 8px 28px color-mix(in srgb,var(--a) 32%,transparent);transition:transform .35s var(--e),box-shadow .4s var(--e),background .3s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 12px 36px color-mix(in srgb,var(--a) 50%,transparent)}
+.btn:active{transform:scale(.97)}
+.btn.ghost{background:var(--s2);box-shadow:none;color:var(--tx)}.btn.ghost:hover{background:color-mix(in srgb,var(--s2) 70%,var(--a))}
+.btn.sm{height:38px;padding:0 16px;font-size:14px}
+.btn.wide{width:100%;margin-top:16px}
+.danger{color:#ff7a90}
+.icon-btn{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;flex:none;color:var(--mu);transition:background .3s,color .3s,transform .35s var(--e)}
+.icon-btn:hover{background:var(--s2);color:var(--tx)}.icon-btn:active{transform:scale(.9)}.icon-btn.danger:hover{color:#ff7a90}
+.icon-btn.on{color:var(--a)}
+
+/* Karten */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:14px}
+.card{min-width:0;display:flex;align-items:center;gap:14px;padding:16px;border-radius:22px;background:var(--s1);border:1px solid var(--bd);cursor:pointer;transition:transform .5s var(--e),border-color .35s,box-shadow .5s var(--e);position:relative}
+.card:hover{transform:translateY(-3px);border-color:color-mix(in srgb,var(--a) 55%,transparent);box-shadow:0 18px 50px -20px color-mix(in srgb,var(--a) 60%,transparent)}
+.card:active{transform:scale(.985)}
+.ico{width:64px;height:64px;border-radius:19px;flex:none;display:grid;place-items:center;font-size:30px;font-weight:800;background:linear-gradient(145deg,var(--c),color-mix(in srgb,var(--c) 35%,#000))}
+.ico.sm{width:48px;height:48px;font-size:22px;border-radius:15px}
+.meta{min-width:0;flex:1}
+.meta h2,.meta h3{font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.meta p{color:var(--mu);font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tags,.chips,.btns,.sw{display:flex;flex-wrap:wrap;gap:6px}
+.tags{margin-top:8px}
+.tag{padding:2px 10px;border-radius:99px;font-size:12px;font-weight:600;background:color-mix(in srgb,var(--a) 18%,transparent);color:color-mix(in srgb,var(--a) 80%,var(--tx))}
+.tag.ghost{background:var(--s2);color:var(--mu)}
+.get{width:42px;padding:0;border-radius:50%;flex:none}
+.fav-btn{position:absolute;top:10px;right:10px;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--s2);color:var(--mu);z-index:2;transition:transform .3s,color .3s,background .3s}
+.fav-btn:hover{transform:scale(1.08)}.fav-btn.on{color:#ff6b8a;background:color-mix(in srgb,#ff6b8a 15%,var(--s2))}
+.compact .card{padding:10px}.compact .ico{width:48px;height:48px;font-size:22px}.compact .tags{display:none}.compact .fav-btn{top:6px;right:6px;width:28px;height:28px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:18px}
+.stat{padding:18px;border-radius:20px;background:var(--s1);border:1px solid var(--bd)}
+.stat b{display:block;font-size:28px;letter-spacing:-.03em}.stat span{color:var(--mu);font-size:13px}
+.list{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin-bottom:18px}
+.item{display:flex;align-items:center;gap:14px;padding:12px 14px;border-radius:20px;background:var(--s1);border:1px solid var(--bd)}
+.item h3{display:flex;gap:8px;align-items:center}
+.note,.empty{display:flex;gap:14px;align-items:center;justify-content:space-between;padding:22px;margin-bottom:18px;border-radius:20px;background:var(--s1);border:1px dashed color-mix(in srgb,var(--bd) 80%,var(--mu));color:var(--mu)}
+.empty{flex-direction:column;text-align:center;padding:48px 20px}
+.card-s{padding:22px;margin-bottom:14px;border-radius:24px;background:var(--s1);border:1px solid var(--bd)}
+.card-s>h3{font-size:17px}.card-s>.mu{font-size:13.5px;margin:2px 0 12px}
+.chk{list-style:none;padding:0;display:grid;gap:10px;margin-top:12px;color:color-mix(in srgb,var(--tx) 85%,var(--mu))}
+.chk li{display:flex;gap:10px}.chk li::before{content:"✓";color:var(--a);font-weight:800}
+.sec-title{font-size:18px;font-weight:700;margin:8px 0 12px}
+.who{display:flex;gap:14px;align-items:flex-start;margin-bottom:16px}.who .av{width:52px;height:52px;font-size:22px;flex:none}.who h4{font-size:16px}.who p{color:var(--mu);font-size:13.5px;margin-top:4px}
+
+/* Einstellungen und Formulare */
+.srow{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:14px 0;border-top:1px solid var(--bd)}
+.srow.col{flex-direction:column;align-items:flex-start}
+.srow small{display:block;color:var(--mu);font-size:13px;font-weight:400}
+.tg{position:relative;width:50px;height:30px;flex:none}
+.tg input{position:absolute;inset:0;z-index:1;margin:0;opacity:0;cursor:pointer}
+.tg i{position:absolute;inset:0;border-radius:15px;background:#252532;transition:background .4s var(--e)}
+html.light .tg i{background:#c8c2d8}
+.tg i::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 6px #0006;transition:transform .5s var(--e)}
+.tg input:checked+i{background:var(--a)}.tg input:checked+i::after{transform:translateX(20px)}
+.fld{display:grid;gap:6px;margin-top:12px}.fld>span{font-size:13px;color:var(--mu)}
+.fld input,.fld textarea,.fld select,.bar select,.srow select{width:100%;padding:12px 14px;border-radius:14px;background:var(--s2);border:1px solid transparent;outline:0;transition:border-color .3s,box-shadow .45s var(--e)}
+.bar select,.srow select{width:auto}
+.fld input:focus,.fld textarea:focus,.fld select:focus,.bar select:focus,.srow select:focus{border-color:color-mix(in srgb,var(--a) 60%,transparent);box-shadow:0 0 0 4px color-mix(in srgb,var(--a) 16%,transparent)}
+.fld input[type=color]{height:46px;padding:4px;cursor:pointer}
+.fld textarea{resize:vertical}
+#af.in .up-only{display:none}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.chip{position:relative;cursor:pointer}
+.chip input{position:absolute;opacity:0;pointer-events:none}
+.chip span,.btnchip{display:inline-block;padding:8px 14px;border-radius:99px;background:var(--s2);color:var(--mu);font-size:14px;font-weight:600;transition:background .35s,color .3s,transform .35s var(--e)}
+.chip input:checked+span,.btnchip.on{background:color-mix(in srgb,var(--a) 30%,transparent);color:var(--tx)}
+.chip:active span,.btnchip:active{transform:scale(.94)}
+.chip input:focus-visible+span{outline:2px solid var(--a)}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;padding:4px;margin:14px 0 4px;border-radius:16px;background:var(--s2)}
+.seg label{position:relative}.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg span{display:block;padding:10px;border-radius:12px;text-align:center;font-weight:600;color:var(--mu);cursor:pointer;transition:background .4s var(--e),color .3s}
+.seg input:checked+span{background:var(--a);color:#fff}
+.swatch{width:36px;height:36px;border-radius:50%;background:var(--c);transition:transform .4s var(--e),box-shadow .4s var(--e)}
+.swatch:hover{transform:scale(1.1)}.swatch.on{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--c)}
+.ck{display:flex;gap:10px;align-items:flex-start;margin-top:16px;font-size:14px;color:color-mix(in srgb,var(--tx) 85%,var(--mu))}
+.ck input{width:18px;height:18px;margin-top:2px;accent-color:var(--a)}
+.err{min-height:20px;margin-top:10px;font-size:13.5px;color:#ff7a90}
+.or{display:flex;align-items:center;gap:12px;margin:18px 0 4px;font-size:13px;color:var(--mu)}
+.or::before,.or::after{content:"";flex:1;height:1px;background:var(--bd)}
+.shots{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(160px,1fr);gap:10px;overflow-x:auto;margin:14px 0;padding-bottom:4px;scroll-snap-type:x mandatory}
+.shots img{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:14px;border:1px solid var(--bd);scroll-snap-align:start;background:var(--s2)}
+.ico img,.ico .app-image{width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block}
+.image-picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px;margin-top:10px}
+.image-pick{position:relative;min-width:0}
+.image-pick img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:14px;border:1px solid var(--bd);background:var(--s2)}
+.image-pick button{position:absolute;top:5px;right:5px;width:28px;height:28px;border-radius:50%;background:#000b;color:#fff;font-size:18px}
+.image-help{font-size:12px;color:var(--mu);margin-top:5px}
+.file-pick{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:8px 14px;border-radius:14px;background:var(--s2);font-weight:700;font-size:13px;cursor:pointer}
+.file-pick input{display:none}
+.apk-preview{margin-top:10px;display:flex;align-items:center;gap:12px;padding:10px 12px;background:var(--s2);border-radius:14px;border:1px solid var(--bd)}
+.apk-preview .apk-icon{width:44px;height:44px;border-radius:10px;background:#1a1a1a;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+.apk-preview .apk-meta{flex:1;min-width:0}
+.apk-preview .apk-name{font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.apk-preview .apk-size{font-size:12px;color:var(--mu);margin-top:2px}
+.apk-preview button{width:28px;height:28px;border-radius:50%;background:#0006;color:#fff;font-size:16px;flex-shrink:0}
+.download-overlay{position:fixed;inset:0;z-index:200;display:grid;place-items:center;background:#0008;backdrop-filter:blur(4px);animation:dlfade .3s ease}
+.download-card{background:var(--s1);border:1px solid var(--bd);border-radius:20px;padding:24px 28px;text-align:center;min-width:220px;box-shadow:0 20px 50px #0006;animation:dlpop .35s cubic-bezier(.2,.9,.3,1.2)}
+.download-card .dl-icon{font-size:36px;margin-bottom:8px;animation:dlbounce 1.2s ease infinite}
+.download-card .dl-name{font-weight:700;font-size:16px;margin-bottom:4px}
+.download-card .dl-sub{font-size:13px;color:var(--mu)}
+@keyframes dlfade{from{opacity:0}}
+@keyframes dlpop{from{opacity:0;transform:scale(.85)}}
+@keyframes dlbounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.icon-preview{width:76px;height:76px;border-radius:20px;object-fit:cover;border:1px solid var(--bd);background:var(--s2)}
+.gh-stars{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--mu);font-weight:600}
+
+/* Sheet und Toasts */
+.modal{position:fixed;inset:0;z-index:50;display:grid;place-items:end center;background:#0000;transition:background .4s,backdrop-filter .4s}
+.modal[hidden]{display:none}
+.modal.show{background:#000b;backdrop-filter:blur(10px)}
+.sheet{width:min(560px,100%);max-height:92dvh;overflow:auto;padding:24px;border-radius:28px 28px 0 0;background:var(--s1);border:1px solid var(--bd);opacity:0;transform:translateY(48px) scale(.98);transition:transform .55s var(--e),opacity .35s}
+.show .sheet{opacity:1;transform:none}
+.sh-h{display:flex;align-items:center;gap:14px;margin-bottom:16px}.sh-h h2{font-size:22px}
+.sh-h .meta h2{font-size:22px;white-space:normal}
+.sh-h>h2{flex:1}
+.sheet h4{margin-top:18px;font-size:14px}
+.lead{margin:16px 0;color:color-mix(in srgb,var(--tx) 90%,var(--mu));white-space:pre-wrap}
+.pre{white-space:pre-wrap}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.toasts{position:fixed;left:0;right:0;bottom:calc(88px + env(safe-area-inset-bottom));z-index:80;display:grid;gap:8px;justify-items:center;padding:0 16px;pointer-events:none}
+.toast{max-width:100%;text-align:center;padding:12px 20px;border-radius:22px;font-weight:600;background:var(--s2);border:1px solid color-mix(in srgb,var(--a) 40%,transparent);box-shadow:0 12px 40px #0004;animation:tin .55s var(--e) both;color:var(--tx)}
+.toast.out{animation:tout .4s var(--e) both}
+@keyframes tin{from{opacity:0;transform:translateY(18px) scale(.92)}}
+@keyframes tout{to{opacity:0;transform:translateY(8px) scale(.96)}}
+
+@media(min-width:821px){.modal{place-items:center}.sheet{border-radius:28px}.toasts{bottom:32px}}
+@media(max-width:820px){
+  .app{display:block}
+  .nav{position:fixed;inset:auto 0 0 0;z-index:20;height:auto;flex-direction:row;justify-content:space-around;gap:0;padding:8px 4px calc(10px + env(safe-area-inset-bottom));border:0;border-top:1px solid var(--bd);background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(16px)}
+  .logo{display:none}
+  .nav a{flex:1;min-width:0;font-size:10px;padding:0}
+  main{padding:0 max(16px,env(safe-area-inset-right)) 120px max(16px,env(safe-area-inset-left))}
+  .hero{padding:34px 22px}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .un{display:none}.user{width:48px;min-width:48px;padding:0;justify-content:center;gap:0}
+  .grid{grid-template-columns:minmax(0,1fr)}
+  .note{flex-direction:column;align-items:flex-start}
+}
+.rm *,.rm *::before,.rm *::after{animation:none!important;transition:none!important}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+.sheet{overscroll-behavior:contain;padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+
+/* App-Shell */
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+html,body,.app,#view{touch-action:pan-y}
+.app{position:fixed;inset:0;display:grid;grid-template-columns:92px minmax(0,1fr);grid-template-rows:minmax(0,1fr);width:100%}
+.nav{position:static;height:auto;min-width:0}
+.nav a{min-width:0;overflow:hidden}
+.nav .lb{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+main{display:flex;flex-direction:column;min-width:0;min-height:0;height:100%;max-width:none;margin:0;padding:0;overflow:hidden}
+.top{position:static;flex:none;width:100%;max-width:1240px;margin:0 auto;padding:16px 32px 12px;background:var(--bg)}
+#view{flex:1 1 0;min-height:0;width:100%;max-width:1240px;margin:0 auto;padding:6px 32px 40px;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain}
+@media(max-width:820px){
+  .app{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
+  main{grid-row:1;grid-column:1}
+  .nav{grid-row:2;grid-column:1;width:100%;background:var(--bg)}
+  .nav a{flex:1 1 0}
+  .top{padding:12px max(16px,env(safe-area-inset-right)) 10px max(16px,env(safe-area-inset-left))}
+  #view{padding:6px max(16px,env(safe-area-inset-right)) 24px max(16px,env(safe-area-inset-left))}
+}
+
+/* Splash / Öffnungs-Animation */
+.splash{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:#000;transition:opacity .7s var(--e),visibility .7s}
+.splash.hide{opacity:0;visibility:hidden;pointer-events:none}
+.splash-inner{display:flex;flex-direction:column;align-items:center;gap:18px;text-align:center}
+.splash-logo{width:88px;height:88px;border-radius:26px;display:grid;place-items:center;font-weight:800;font-size:40px;color:#fff;background:linear-gradient(135deg,#8b5cf6,#3b1480);box-shadow:0 20px 60px color-mix(in srgb,#8b5cf6 55%,transparent);animation:splashPop 1s var(--e) both}
+.splash-title{font-size:28px;font-weight:800;letter-spacing:-.03em;opacity:0;animation:splashIn .7s var(--e) .35s both;background:linear-gradient(135deg,#f5f3ff,#c4b5fd);-webkit-background-clip:text;background-clip:text;color:transparent}
+.splash-sub{font-size:14px;color:#8b87a1;font-weight:600;opacity:0;animation:splashIn .7s var(--e) .55s both;letter-spacing:.08em;text-transform:uppercase}
+@keyframes splashPop{0%{opacity:0;transform:scale(.4) rotate(-8deg)}60%{transform:scale(1.08) rotate(2deg)}100%{opacity:1;transform:scale(1) rotate(0)}}
+@keyframes splashIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+html.light .splash{background:#faf9ff}
+.rm .splash-logo,.rm .splash-title,.rm .splash-sub{animation:none!important;opacity:1;transform:none}
+
+/* RTL support */
+html[dir="rtl"] .nav{border-right:0;border-left:1px solid var(--bd)}
+html[dir="rtl"] .fav-btn{right:auto;left:10px}
+html[dir="rtl"] .compact .fav-btn{right:auto;left:6px}
+</style>
+</head>
+<body>
+<div class="app">
+  <nav class="nav" id="nav" aria-label="Hauptnavigation"></nav>
+  <main>
+    <header class="top">
+      <label class="search">
+        <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="q" type="search" placeholder="" autocomplete="off" aria-label="Suche">
+      </label>
+      <button class="user" id="userBtn" aria-label="Konto"></button>
+    </header>
+    <section id="view"></section>
+  </main>
+</div>
+<div class="modal" id="modal" hidden></div>
+<div class="toasts" id="toasts" role="status"></div>
+<div class="splash" id="splash" aria-hidden="true">
+  <div class="splash-inner">
+    <div class="splash-logo">V</div>
+    <div class="splash-title">Violet Store</div>
+    <div class="splash-sub">Open Source Apps</div>
+  </div>
+</div>
+<script>
+// Notfall: Splash nach 1.8s immer ausblenden, auch wenn der Rest abstürzt
+setTimeout(function(){
+  var s = document.getElementById('splash');
+  if(s){ s.classList.add('hide'); setTimeout(function(){ try{s.remove()}catch(e){} }, 900); }
+}, 1800);
+</script>
+<script>
+'use strict';
+const CONFIG={name:'Violet Store',repo:'https://github.com/Aizen5osuke/violet-store',version:'1.1.0',
+  creator:{
+    name:'Aizen5osuke', // Name, wie er unter Mehr angezeigt wird
+    bio:'Ich entwickle den Violet Store als kostenloses Open-Source-Projekt, damit jeder Apps ohne Gebühren entdecken und veröffentlichen kann.', // dein Text
+    gh:'Aizen5osuke', // GitHub-Benutzername (leer lassen = kein Button)
+    donate:'https://revolut.me/raghid06'
+  }};
+
+/* ========== 50 Sprachen ========== */
+const LANGUAGES = [
+  {code:'de', name:'Deutsch', native:'Deutsch'},
+  {code:'en', name:'English', native:'English'},
+  {code:'fr', name:'Français', native:'Français'},
+  {code:'es', name:'Español', native:'Español'},
+  {code:'it', name:'Italiano', native:'Italiano'},
+  {code:'pt', name:'Português', native:'Português'},
+  {code:'nl', name:'Nederlands', native:'Nederlands'},
+  {code:'pl', name:'Polski', native:'Polski'},
+  {code:'ru', name:'Русский', native:'Русский'},
+  {code:'zh', name:'中文', native:'中文'},
+  {code:'ja', name:'日本語', native:'日本語'},
+  {code:'ko', name:'한국어', native:'한국어'},
+  {code:'ar', name:'العربية', native:'العربية'},
+  {code:'hi', name:'हिन्दी', native:'हिन्दी'},
+  {code:'tr', name:'Türkçe', native:'Türkçe'},
+  {code:'sv', name:'Svenska', native:'Svenska'},
+  {code:'no', name:'Norsk', native:'Norsk'},
+  {code:'da', name:'Dansk', native:'Dansk'},
+  {code:'fi', name:'Suomi', native:'Suomi'},
+  {code:'el', name:'Ελληνικά', native:'Ελληνικά'},
+  {code:'cs', name:'Čeština', native:'Čeština'},
+  {code:'hu', name:'Magyar', native:'Magyar'},
+  {code:'ro', name:'Română', native:'Română'},
+  {code:'uk', name:'Українська', native:'Українська'},
+  {code:'vi', name:'Tiếng Việt', native:'Tiếng Việt'},
+  {code:'th', name:'ไทย', native:'ไทย'},
+  {code:'id', name:'Bahasa Indonesia', native:'Bahasa Indonesia'},
+  {code:'ms', name:'Bahasa Melayu', native:'Bahasa Melayu'},
+  {code:'he', name:'עברית', native:'עברית'},
+  {code:'fa', name:'فارسی', native:'فارسی'},
+  {code:'bn', name:'বাংলা', native:'বাংলা'},
+  {code:'ta', name:'தமிழ்', native:'தமிழ்'},
+  {code:'te', name:'తెలుగు', native:'తెలుగు'},
+  {code:'mr', name:'मराठी', native:'मराठी'},
+  {code:'gu', name:'ગુજરાતી', native:'ગુજરાતી'},
+  {code:'kn', name:'ಕನ್ನಡ', native:'ಕನ್ನಡ'},
+  {code:'ml', name:'മലയാളം', native:'മലയാളം'},
+  {code:'pa', name:'ਪੰਜਾਬੀ', native:'ਪੰਜਾਬੀ'},
+  {code:'ur', name:'اردو', native:'اردو'},
+  {code:'sw', name:'Kiswahili', native:'Kiswahili'},
+  {code:'af', name:'Afrikaans', native:'Afrikaans'},
+  {code:'ca', name:'Català', native:'Català'},
+  {code:'eu', name:'Euskara', native:'Euskara'},
+  {code:'gl', name:'Galego', native:'Galego'},
+  {code:'sk', name:'Slovenčina', native:'Slovenčina'},
+  {code:'sl', name:'Slovenščina', native:'Slovenščina'},
+  {code:'hr', name:'Hrvatski', native:'Hrvatski'},
+  {code:'sr', name:'Српски', native:'Српски'},
+  {code:'bg', name:'Български', native:'Български'},
+  {code:'lt', name:'Lietuvių', native:'Lietuvių'}
+];
+
+const RTL = new Set(['ar','he','fa','ur']);
+
+/* ========== Übersetzungen (vollständig DE + EN) ========== */
+const TRANSLATIONS = {
+  de: {
+    // Navigation
+    'nav.home': 'Entdecken',
+    'nav.apps': 'Apps',
+    'nav.favs': 'Favoriten',
+    'nav.upload': 'Hochladen',
+    'nav.more': 'Mehr',
+    // Search & User
+    'search.placeholder': 'Apps suchen',
+    'user.login': 'Anmelden',
+    'user.account': 'Konto',
+    // Hero
+    'hero.brand': 'Open Source',
+    'hero.title': 'Violet Store',
+    'hero.desc': 'Entdecke und veröffentliche freie Apps – kostenlos, ohne Gebühren, mit oder ohne Konto.',
+    'hero.publish': 'Jetzt veröffentlichen',
+    'hero.homescreen': 'Zum Homescreen',
+    // Lists
+    'list.apps': 'Apps',
+    'list.trending': 'Trending',
+    'list.all_apps': 'Alle Apps',
+    'list.count': '{n} App',
+    'list.count_plural': '{n} Apps',
+    'list.empty': 'Noch keine Apps{filter}. Sei der Erste und veröffentliche etwas!',
+    'list.empty_filter': ' für diesen Filter',
+    'list.upload_btn': 'App hochladen',
+    'list.sort_new': 'Neueste',
+    'list.sort_pop': 'Beliebteste',
+    'list.sort_az': 'A–Z',
+    'list.all_cats': 'Alle',
+    'list.favs_title': 'Favoriten',
+    'list.favs_count': '{n} gespeichert',
+    'list.favs_empty': 'Noch keine Favoriten. Tippe auf das Herz an einer App.',
+    'list.discover': 'Apps entdecken',
+    // Upload
+    'pub.title': 'Hochladen',
+    'pub.new': 'Neu',
+    'pub.entries': 'Einträge',
+    'pub.downloads': 'Downloads',
+    'pub.views': 'Aufrufe',
+    'pub.live': 'Live',
+    'pub.login_note': 'Melde dich als Gast oder mit E-Mail an, um Einträge zu veröffentlichen.',
+    'pub.login_btn': 'Anmelden',
+    'pub.empty': 'Du hast noch nichts veröffentlicht.',
+    'pub.checklist': 'Checkliste vor dem Veröffentlichen',
+    'pub.check1': 'Ein klarer Name und eine kurze Beschreibung',
+    'pub.check2': 'Funktionierender Download-Link (https)',
+    'pub.check3': 'Quellcode-Link, wenn Open Source',
+    'pub.check4': 'Changelog für jede Version',
+    'pub.check5': 'Keine Schadsoftware, Rechte geklärt',
+    'pub.draft': 'Entwurf',
+    'pub.live_tag': 'Live',
+    // Settings
+    'set.title': 'Einstellungen',
+    'set.account': 'Konto',
+    'set.not_logged': 'Nicht angemeldet',
+    'set.guest': 'Gast',
+    'set.create_email': 'E-Mail-Konto erstellen',
+    'set.logout': 'Abmelden',
+    'set.delete_account': 'Konto löschen',
+    'set.login': 'Anmelden',
+    'set.profile': 'Entwicklerprofil',
+    'set.profile_desc': 'Wird bei deinen Veröffentlichungen angezeigt.',
+    'set.display_name': 'Anzeigename',
+    'set.display_name_ph': 'Dein Name oder Studio',
+    'set.about': 'Über dich',
+    'set.github': 'GitHub-Benutzername',
+    'set.website': 'Website',
+    'set.support_email': 'Support-E-Mail',
+    'set.donate': 'Spenden-Link (optional)',
+    'set.defaults': 'Standardwerte beim Veröffentlichen',
+    'set.defaults_desc': 'Spart Zeit bei jedem neuen Eintrag.',
+    'set.default_license': 'Standard-Lizenz',
+    'set.default_status': 'Standard-Status',
+    'set.status_published': 'Veröffentlicht',
+    'set.status_draft': 'Entwurf',
+    'set.default_platforms': 'Standard-Plattformen',
+    'set.need_repo': 'Quellcode-Link verpflichtend',
+    'set.need_repo_desc': 'Open-Source-Standard: Ein Repository muss angegeben werden',
+    'set.need_log': 'Changelog verpflichtend',
+    'set.need_log_desc': 'Jede Version braucht Release-Notes',
+    'set.appearance': 'Darstellung',
+    'set.accent': 'Akzentfarbe',
+    'set.light': 'Helles Design',
+    'set.light_desc': 'Light Mode',
+    'set.reduce': 'Animationen reduzieren',
+    'set.reduce_desc': 'Für eine ruhigere Oberfläche',
+    'set.compact': 'Kompakte Karten',
+    'set.compact_desc': 'Mehr Einträge auf einen Blick',
+    'set.language': 'Sprache',
+    'set.language_desc': 'Die gesamte App wechselt in die gewählte Sprache.',
+    'set.data': 'Daten und Backup',
+    'set.data_desc': 'Alle Daten liegen in diesem Browser.',
+    'set.export': 'Exportieren',
+    'set.import': 'Importieren',
+    'set.wipe': 'Alles löschen',
+    'set.about_title': 'Über',
+    'set.version': '{name} Version {version}, MIT-Lizenz',
+    'set.github_link': 'Auf GitHub ansehen',
+    'set.creator': 'Über den Ersteller',
+    'set.creator_sub': 'Spenden sind freiwillig und helfen bei der Weiterentwicklung.',
+    'set.creator_gh': 'GitHub-Profil',
+    'set.creator_donate': 'Per Revolut spenden',
+    // Forms & Sheets
+    'form.edit': 'Eintrag bearbeiten',
+    'form.new': 'Neuer Eintrag',
+    'form.name': 'Name *',
+    'form.name_ph': 'z. B. NoteNest',
+    'form.tagline': 'Kurzbeschreibung *',
+    'form.tagline_ph': 'Ein Satz, höchstens 80 Zeichen',
+    'form.desc': 'Beschreibung',
+    'form.version': 'Version *',
+    'form.license': 'Lizenz',
+    'form.category': 'Kategorie',
+    'form.platforms': 'Plattformen',
+    'form.download': 'Download-Link *',
+    'form.repo': 'Quellcode-Link',
+    'form.repo_req': 'Quellcode-Link *',
+    'form.tags': 'Tags (mit Komma trennen)',
+    'form.tags_ph': 'notizen, produktiv',
+    'form.screenshots': 'Screenshots (URLs, mit Komma)',
+    'form.emoji': 'Icon (ein Emoji)',
+    'form.color': 'Farbe',
+    'form.changelog': 'Changelog',
+    'form.changelog_req': 'Changelog *',
+    'form.visibility': 'Sichtbarkeit',
+    'form.status_pub': 'Veröffentlicht',
+    'form.status_draft': 'Entwurf, nur für mich',
+    'form.rights': 'Ich besitze die Rechte an diesem Inhalt und er enthält keine Schadsoftware.',
+    'form.save': 'Änderungen speichern',
+    'form.publish': 'Veröffentlichen',
+    'form.err_required': 'Bitte Name, Kurzbeschreibung und Version ausfüllen.',
+    'form.err_download': 'Bitte einen gültigen Download-Link mit https:// angeben.',
+    'form.err_repo': 'Ein Link zum Quellcode ist erforderlich.',
+    'form.err_repo_invalid': 'Der Quellcode-Link ist ungültig.',
+    'form.err_changelog': 'Bitte einen Changelog eintragen.',
+    'form.err_rights': 'Bitte bestätige die Rechte-Erklärung.',
+    // Auth
+    'auth.welcome': 'Willkommen bei {name}',
+    'auth.desc': 'Kostenlos und ohne Verpflichtung. Du entscheidest, wie du dabei bist.',
+    'auth.guest': 'Als Gast fortfahren',
+    'auth.or_email': 'oder mit E-Mail',
+    'auth.login': 'Anmelden',
+    'auth.register': 'Registrieren',
+    'auth.name': 'Name',
+    'auth.email': 'E-Mail',
+    'auth.password': 'Passwort',
+    'auth.continue': 'Weiter',
+    'auth.note': 'Hinweis: Konten werden in dieser Version lokal in deinem Browser gespeichert.',
+    'auth.err_email': 'Bitte eine gültige E-Mail-Adresse eingeben.',
+    'auth.err_pw': 'Das Passwort braucht mindestens 6 Zeichen.',
+    'auth.err_exists': 'Diese E-Mail-Adresse ist schon registriert.',
+    'auth.err_wrong': 'E-Mail oder Passwort stimmt nicht.',
+    // Detail
+    'detail.from': 'von {name}',
+    'detail.download': 'Herunterladen',
+    'detail.source': 'Quellcode',
+    'detail.share': 'Teilen',
+    'detail.report': 'Melden',
+    'detail.changelog': 'Neu in Version {version}',
+    'detail.stars': '{n} Stars',
+    // Toasts & Misc
+    'toast.saved': 'Änderungen gespeichert',
+    'toast.published': 'Veröffentlicht',
+    'toast.deleted': 'Eintrag gelöscht',
+    'toast.fav_add': 'Zu Favoriten hinzugefügt',
+    'toast.fav_remove': 'Aus Favoriten entfernt',
+    'toast.logout': 'Abgemeldet',
+    'toast.guest': 'Als Gast angemeldet',
+    'toast.welcome': 'Willkommen, {name}',
+    'toast.account_deleted': 'Konto gelöscht',
+    'toast.export': 'Backup exportiert',
+    'toast.import': 'Backup importiert',
+    'toast.import_err': 'Datei ist kein gültiges Backup',
+    'toast.no_download': 'Kein Download-Link hinterlegt',
+    'toast.download_start': 'Download gestartet',
+    'toast.link_copied': 'Link kopiert',
+    'toast.pwa': 'Im Browser-Menü „Zum Homescreen hinzufügen“ wählen',
+    'toast.lang_changed': 'Sprache geändert',
+    'toast.save_fail': 'Speichern ist hier nicht möglich. Daten gehen beim Neuladen verloren.',
+    'confirm.delete_entry': 'Eintrag wirklich löschen?',
+    'confirm.delete_account': 'Konto und alle deine Einträge endgültig löschen?',
+    'confirm.logout_guest': 'Einträge als Gast sind nach dem Abmelden nicht mehr bearbeitbar. Trotzdem abmelden?',
+    'confirm.wipe': 'Alle lokalen Daten dieses Stores löschen?',
+    // Categories (keep original for consistency or translate)
+    'cat.Produktivität': 'Produktivität',
+    'cat.Tools': 'Tools',
+    'cat.Design': 'Design',
+    'cat.Entwicklung': 'Entwicklung',
+    'cat.Kommunikation': 'Kommunikation',
+    'cat.Bildung': 'Bildung',
+    'cat.Sonstiges': 'Sonstiges',
+    // Platforms
+    'plat.Web': 'Web',
+    'plat.Android': 'Android',
+    'plat.Windows': 'Windows',
+    'plat.macOS': 'macOS',
+    'plat.Linux': 'Linux',
+    'plat.iOS': 'iOS'
+  },
+  en: {
+    'nav.home': 'Discover',
+    'nav.apps': 'Apps',
+    'nav.favs': 'Favorites',
+    'nav.upload': 'Upload',
+    'nav.more': 'More',
+    'search.placeholder': 'Search apps',
+    'user.login': 'Sign in',
+    'user.account': 'Account',
+    'hero.brand': 'Open Source',
+    'hero.title': 'Violet Store',
+    'hero.desc': 'Discover and publish free apps – no fees, with or without an account.',
+    'hero.publish': 'Publish now',
+    'hero.homescreen': 'Add to Home Screen',
+    'list.apps': 'Apps',
+    'list.trending': 'Trending',
+    'list.all_apps': 'All Apps',
+    'list.count': '{n} App',
+    'list.count_plural': '{n} Apps',
+    'list.empty': 'No apps yet{filter}. Be the first to publish something!',
+    'list.empty_filter': ' for this filter',
+    'list.upload_btn': 'Upload app',
+    'list.sort_new': 'Newest',
+    'list.sort_pop': 'Most popular',
+    'list.sort_az': 'A–Z',
+    'list.all_cats': 'All',
+    'list.favs_title': 'Favorites',
+    'list.favs_count': '{n} saved',
+    'list.favs_empty': 'No favorites yet. Tap the heart on an app.',
+    'list.discover': 'Discover apps',
+    'pub.title': 'Upload',
+    'pub.new': 'New',
+    'pub.entries': 'Entries',
+    'pub.downloads': 'Downloads',
+    'pub.views': 'Views',
+    'pub.live': 'Live',
+    'pub.login_note': 'Sign in as guest or with email to publish entries.',
+    'pub.login_btn': 'Sign in',
+    'pub.empty': 'You have not published anything yet.',
+    'pub.checklist': 'Checklist before publishing',
+    'pub.check1': 'A clear name and short description',
+    'pub.check2': 'Working download link (https)',
+    'pub.check3': 'Source code link if open source',
+    'pub.check4': 'Changelog for every version',
+    'pub.check5': 'No malware, rights clarified',
+    'pub.draft': 'Draft',
+    'pub.live_tag': 'Live',
+    'set.title': 'Settings',
+    'set.account': 'Account',
+    'set.not_logged': 'Not signed in',
+    'set.guest': 'Guest',
+    'set.create_email': 'Create email account',
+    'set.logout': 'Sign out',
+    'set.delete_account': 'Delete account',
+    'set.login': 'Sign in',
+    'set.profile': 'Developer profile',
+    'set.profile_desc': 'Shown on your publications.',
+    'set.display_name': 'Display name',
+    'set.display_name_ph': 'Your name or studio',
+    'set.about': 'About you',
+    'set.github': 'GitHub username',
+    'set.website': 'Website',
+    'set.support_email': 'Support email',
+    'set.donate': 'Donation link (optional)',
+    'set.defaults': 'Defaults when publishing',
+    'set.defaults_desc': 'Saves time on every new entry.',
+    'set.default_license': 'Default license',
+    'set.default_status': 'Default status',
+    'set.status_published': 'Published',
+    'set.status_draft': 'Draft',
+    'set.default_platforms': 'Default platforms',
+    'set.need_repo': 'Require source code link',
+    'set.need_repo_desc': 'Open-source standard: a repository must be provided',
+    'set.need_log': 'Require changelog',
+    'set.need_log_desc': 'Every version needs release notes',
+    'set.appearance': 'Appearance',
+    'set.accent': 'Accent color',
+    'set.light': 'Light design',
+    'set.light_desc': 'Light mode',
+    'set.reduce': 'Reduce animations',
+    'set.reduce_desc': 'For a calmer interface',
+    'set.compact': 'Compact cards',
+    'set.compact_desc': 'More entries at a glance',
+    'set.language': 'Language',
+    'set.language_desc': 'The entire app switches to the selected language.',
+    'set.data': 'Data & backup',
+    'set.data_desc': 'All data is stored in this browser.',
+    'set.export': 'Export',
+    'set.import': 'Import',
+    'set.wipe': 'Delete everything',
+    'set.about_title': 'About',
+    'set.version': '{name} version {version}, MIT license',
+    'set.github_link': 'View on GitHub',
+    'set.creator': 'About the creator',
+    'set.creator_sub': 'Donations are optional and help keep development going.',
+    'set.creator_gh': 'GitHub profile',
+    'set.creator_donate': 'Donate with Revolut',
+    'form.edit': 'Edit entry',
+    'form.new': 'New entry',
+    'form.name': 'Name *',
+    'form.name_ph': 'e.g. NoteNest',
+    'form.tagline': 'Short description *',
+    'form.tagline_ph': 'One sentence, max 80 characters',
+    'form.desc': 'Description',
+    'form.version': 'Version *',
+    'form.license': 'License',
+    'form.category': 'Category',
+    'form.platforms': 'Platforms',
+    'form.download': 'Download link *',
+    'form.repo': 'Source code link',
+    'form.repo_req': 'Source code link *',
+    'form.tags': 'Tags (comma separated)',
+    'form.tags_ph': 'notes, productivity',
+    'form.screenshots': 'Screenshots (URLs, comma separated)',
+    'form.emoji': 'Icon (one emoji)',
+    'form.color': 'Color',
+    'form.changelog': 'Changelog',
+    'form.changelog_req': 'Changelog *',
+    'form.visibility': 'Visibility',
+    'form.status_pub': 'Published',
+    'form.status_draft': 'Draft, only for me',
+    'form.rights': 'I own the rights to this content and it contains no malware.',
+    'form.save': 'Save changes',
+    'form.publish': 'Publish',
+    'form.err_required': 'Please fill in name, short description and version.',
+    'form.err_download': 'Please provide a valid download link starting with https://.',
+    'form.err_repo': 'A source code link is required.',
+    'form.err_repo_invalid': 'The source code link is invalid.',
+    'form.err_changelog': 'Please enter a changelog.',
+    'form.err_rights': 'Please confirm the rights statement.',
+    'auth.welcome': 'Welcome to {name}',
+    'auth.desc': 'Free and without obligation. You decide how to join.',
+    'auth.guest': 'Continue as guest',
+    'auth.or_email': 'or with email',
+    'auth.login': 'Sign in',
+    'auth.register': 'Register',
+    'auth.name': 'Name',
+    'auth.email': 'Email',
+    'auth.password': 'Password',
+    'auth.continue': 'Continue',
+    'auth.note': 'Note: Accounts are stored locally in your browser in this version.',
+    'auth.err_email': 'Please enter a valid email address.',
+    'auth.err_pw': 'Password must be at least 6 characters.',
+    'auth.err_exists': 'This email address is already registered.',
+    'auth.err_wrong': 'Email or password is incorrect.',
+    'detail.from': 'by {name}',
+    'detail.download': 'Download',
+    'detail.source': 'Source code',
+    'detail.share': 'Share',
+    'detail.report': 'Report',
+    'detail.changelog': 'New in version {version}',
+    'detail.stars': '{n} Stars',
+    'toast.saved': 'Changes saved',
+    'toast.published': 'Published',
+    'toast.deleted': 'Entry deleted',
+    'toast.fav_add': 'Added to favorites',
+    'toast.fav_remove': 'Removed from favorites',
+    'toast.logout': 'Signed out',
+    'toast.guest': 'Signed in as guest',
+    'toast.welcome': 'Welcome, {name}',
+    'toast.account_deleted': 'Account deleted',
+    'toast.export': 'Backup exported',
+    'toast.import': 'Backup imported',
+    'toast.import_err': 'File is not a valid backup',
+    'toast.no_download': 'No download link set',
+    'toast.download_start': 'Download started',
+    'toast.link_copied': 'Link copied',
+    'toast.pwa': 'Choose “Add to Home Screen” in the browser menu',
+    'toast.lang_changed': 'Language changed',
+    'toast.save_fail': 'Saving is not possible here. Data will be lost on reload.',
+    'confirm.delete_entry': 'Really delete this entry?',
+    'confirm.delete_account': 'Permanently delete account and all your entries?',
+    'confirm.logout_guest': 'Guest entries cannot be edited after signing out. Sign out anyway?',
+    'confirm.wipe': 'Delete all local data of this store?',
+    'cat.Produktivität': 'Productivity',
+    'cat.Tools': 'Tools',
+    'cat.Design': 'Design',
+    'cat.Entwicklung': 'Development',
+    'cat.Kommunikation': 'Communication',
+    'cat.Bildung': 'Education',
+    'cat.Sonstiges': 'Other',
+    'plat.Web': 'Web',
+    'plat.Android': 'Android',
+    'plat.Windows': 'Windows',
+    'plat.macOS': 'macOS',
+    'plat.Linux': 'Linux',
+    'plat.iOS': 'iOS'
+  }
+};
+
+/* Simple t() helper – falls back to English then German then key */
+function t(key, params = {}) {
+  const lang = (S && S.set && S.set.lang) || 'de';
+  const dict = TRANSLATIONS[lang] || TRANSLATIONS.en || TRANSLATIONS.de;
+  let str = (dict && dict[key]) || (TRANSLATIONS.en && TRANSLATIONS.en[key]) || (TRANSLATIONS.de && TRANSLATIONS.de[key]) || key;
+  Object.keys(params).forEach(k => {
+    str = str.replace(new RegExp('\\{' + k + '\\}', 'g'), params[k]);
+  });
+  return str;
+}
+
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const uid = () => Math.random().toString(36).slice(2, 10);
+const okUrl = u => /^https?:\/\/[^\s\/$.?#][^\s]*$/i.test(u || '');
+const okImage = u => okUrl(u) || /^data:image\/(?:jpeg|png|webp);base64,[a-z0-9+/=]+$/i.test(u || '');
+const imageMarkup = (a, cls='') => a.iconImage
+  ? `<img class="${cls}" src="${esc(a.iconImage)}" alt="" loading="lazy">`
+  : esc((a.name || 'V')[0] || 'V');
+async function compressImage(file, maxSide=1400, quality=.78) {
+  if (!file || !/^image\/(jpeg|png|webp)$/i.test(file.type)) throw new Error('Bitte ein JPG-, PNG- oder WebP-Bild auswählen.');
+  if (file.size > 12 * 1024 * 1024) throw new Error('Das Bild darf höchstens 12 MB groß sein.');
+  const source = await new Promise((resolve,reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = () => reject(new Error('Bild konnte nicht gelesen werden.'));
+    reader.readAsDataURL(file);
+  });
+  const img = await new Promise((resolve,reject) => {
+    const el = new Image(); el.onload=()=>resolve(el); el.onerror=()=>reject(new Error('Ungültige Bilddatei.')); el.src=source;
+  });
+  const scale = Math.min(1, maxSide / Math.max(img.naturalWidth,img.naturalHeight));
+  const canvas = document.createElement('canvas');
+  canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));
+  canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));
+  const ctx=canvas.getContext('2d',{alpha:false});
+  if(!ctx) throw new Error('Bildverarbeitung wird nicht unterstützt.');
+  ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0,canvas.width,canvas.height);
+  const out=canvas.toDataURL('image/jpeg',quality);
+  if(out.length>180000) throw new Error('Das Bild ist noch zu groß für den lokalen Zwischenspeicher. Bitte ein kleineres Bild wählen.');
+  return out;
+}
+
+const SUPABASE_URL = 'https://bcqkbugeqvnxgccarbrf.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_zuVVVX9T2TxQJsehQxPRyg_uLeQ88CA';
+
+// WICHTIG: Secret-Key (service_role) NIEMALS im Frontend verwenden!
+// Supabase wird dynamisch geladen – blockiert den Start der App nicht
+let sb = null;
+function loadSupabaseLib() {
+  return new Promise((resolve) => {
+    if (window.sb && window.supabase.createClient) {
+      try {
+        sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+      } catch (e) { console.error(e); }
+      return resolve(sb);
+    }
+    const urls = [
+      'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2',
+      'https://unpkg.com/@supabase/supabase-js@2',
+      'https://cdn.skypack.dev/@supabase/supabase-js@2'
+    ];
+    let i = 0;
+    const tryNext = () => {
+      if (i >= urls.length) return resolve(null);
+      const s = document.createElement('script');
+      s.src = urls[i++];
+      s.onload = () => {
+        try {
+          if (window.sb && window.supabase.createClient) {
+            sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+          }
+        } catch (e) { console.error(e); }
+        if (sb) resolve(sb);
+        else tryNext();
+      };
+      s.onerror = tryNext;
+      document.head.appendChild(s);
+    };
+    tryNext();
+  });
+}
+
+const LS = {
+  get(k, d) { try { const v = localStorage.getItem('vs:' + k); return v ? JSON.parse(v) : d } catch { return d } },
+  set(k, v) { try { localStorage.setItem('vs:' + k, JSON.stringify(v)) } catch { if (!LS.warned) { LS.warned = true; toast(t('toast.save_fail')) } } }
+};
+  
+const LICENSES = ['MIT', 'Apache-2.0', 'GPL-3.0', 'AGPL-3.0', 'LGPL-3.0', 'BSD-3-Clause', 'MPL-2.0', 'Unlicense', 'CC0-1.0', 'Andere'];
+const PLATFORMS = ['Web', 'Android', 'Windows', 'macOS', 'Linux', 'iOS'];
+const CATEGORIES = ['Produktivität', 'Tools', 'Design', 'Entwicklung', 'Kommunikation', 'Bildung', 'Sonstiges'];
+const ACCENTS = { Violett: '#8b5cf6', Lila: '#a855f7', Indigo: '#6366f1', Magenta: '#d946ef' };
+const DEF = { accent: '#8b5cf6', reduce: false, compact: false, light: false, license: 'MIT', platforms: ['Web'], status: 'published', needLog: false, needRepo: true, lang: 'de', profile: { name: '', bio: '', web: '', gh: '', mail: '', donate: '' } };
+  
+const S = {
+  session: LS.get('session', null),
+  users: LS.get('users', {}),
+  apps: LS.get('apps', []).filter(a => a && a.type !== 'game' && !a.demo),
+  set: Object.assign({}, DEF, LS.get('set', {})),
+  favs: LS.get('favs', [])
+};
+S.set.profile = Object.assign({}, DEF.profile, S.set.profile);
+if (!S.set.lang) S.set.lang = 'de';
+delete S.set.demo;
+const save = k => LS.set(k, S[k]);
+
+/* ---------- Supabase: Session + Apps laden ---------- */
+async function restoreSupabaseSession() {
+  if (!sb) return;
+  try {
+    const { data: { session } } = await sb.auth.getSession();
+    if (session?.user) {
+      const u = session.user;
+      const name = u.user_metadata?.name || (u.email || '').split('@')[0] || 'User';
+      S.session = { type: 'email', id: u.id, name, email: u.email };
+      save('session');
+      drawUser();
+    }
+  } catch (e) {
+    console.error('Session restore failed:', e);
+  }
+}
+
+async function loadAppsFromSupabase() {
+  if (!sb) return;
+  try {
+    const { data, error } = await sb
+      .from('apps')
+      .select('*')
+      .eq('status', 'published')
+      .order('created_at', { ascending: false });
+
+    if (error) {
+      console.error('Supabase load error:', error);
+      return;
+    }
+    if (!data || !data.length) return;
+
+    // Mappe Supabase-Spalten auf das Format, das die App erwartet
+    S.apps = data.map(row => ({
+      id: row.id,
+      type: 'app',
+      name: row.name || '',
+      tagline: row.tagline || '',
+      desc: row.description || '',
+      version: row.version || '1.0.0',
+      download: row.download || '',
+      repo: row.repo || '',
+      changelog: row.changelog || '',
+      license: row.license || 'MIT',
+      platforms: row.platforms || ['Web'],
+      category: row.category || 'Sonstiges',
+      status: row.status || 'published',
+      color: row.color || '#8b5cf6',
+      iconImage: row.icon_image || '',
+      screenshots: row.screenshots || [],
+      downloads: row.downloads || 0,
+      views: row.views || 0,
+      owner: row.owner || '',
+      ownerName: row.owner_name || 'Unbekannt',
+      created: row.created_at ? new Date(row.created_at).getTime() : Date.now(),
+      updated: row.updated_at ? new Date(row.updated_at).getTime() : Date.now()
+    }));
+
+    // Optional: auch lokal speichern als Cache
+    save('apps');
+    render();
+  } catch (e) {
+    console.error('loadAppsFromSupabase failed:', e);
+  }
+}
+
+const P = {
+  home: '<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/>',
+  app: '<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>',
+  up: '<path d="M12 16V5m0 0L7.5 9.5M12 5l4.5 4.5M5 19h14"/>',
+  cfg: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
+  user: '<circle cx="12" cy="9" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',
+  dl: '<path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 20h14"/>',
+  x: '<path d="M6 6l12 12M18 6 6 18"/>',
+  edit: '<path d="M4 20l1-4L16 5l3 3L8 19z"/>',
+  trash: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  out: '<path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/>',
+  heart: '<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/>',
+  share: '<circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.5 13.5l7 4M15.5 6.5l-7 4"/>',
+  star: '<path d="M12 3l2.4 4.9 5.4.8-3.9 3.8.9 5.4L12 15.9 7.2 18l.9-5.4L4.2 8.7l5.4-.8z"/>',
+  flag: '<path d="M5 21V4m0 0h10l-2 4 2 4H5"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  moon: '<path d="M20 14.5A8.5 8.5 0 1 1 9.5 4 7 7 0 0 0 20 14.5z"/>'
+};
+const ic = n => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${P[n]}</svg>`;
+
+const NAV = [
+  ['home', 'nav.home', 'home'],
+  ['app', 'nav.apps', 'app'],
+  ['fav', 'nav.favs', 'heart'],
+  ['pub', 'nav.upload', 'up'],
+  ['set', 'nav.more', 'cfg']
+];
+let route = 'home', F = { q: '', sort: 'new', cat: '' };
+const setRoute = () => { const r = location.hash.slice(1).split('?')[0]; route = NAV.some(n => n[0] === r) ? r : 'home' };
+const mine = () => S.session ? S.apps.filter(a => a.owner === S.session.id) : [];
+const isFav = id => S.favs.includes(id);
+const toggleFav = id => {
+  S.favs = isFav(id) ? S.favs.filter(x => x !== id) : [...S.favs, id];
+  save('favs');
+};
+
+/* ---------- Language helpers ---------- */
+function applyLanguage() {
+  const lang = S.set.lang || 'de';
+  document.documentElement.lang = lang;
+  document.documentElement.dir = RTL.has(lang) ? 'rtl' : 'ltr';
+  // Update search placeholder
+  const q = $('#q');
+  if (q) q.placeholder = t('search.placeholder');
+  if (q) q.setAttribute('aria-label', t('search.placeholder'));
+}
+
+/* ---------- Rendering ---------- */
+function drawNav() {
+  $('#nav').innerHTML = '<div class="logo">V</div>' + NAV.map(([r, key, i]) =>
+    `<a href="#${r}" class="${r === route ? 'on' : ''}"><span class="pill">${ic(i)}</span><span class="lb">${t(key)}</span></a>`
+  ).join('');
+}
+function drawUser() {
+  const s = S.session;
+  $('#userBtn').innerHTML = s
+    ? `<span class="av">${esc((s.name || 'G')[0].toUpperCase())}</span><span class="un">${esc(s.name)}</span>`
+    : `${ic('user')}<span class="un">${t('user.login')}</span>`;
+  $('#userBtn').setAttribute('aria-label', t('user.account'));
+}
+function applyTheme() {
+  document.documentElement.style.setProperty('--a', S.set.accent);
+  document.body.classList.toggle('rm', S.set.reduce);
+  document.body.classList.toggle('compact', S.set.compact);
+  document.documentElement.classList.toggle('light', !!S.set.light);
+  document.querySelector('meta[name="theme-color"]').content = S.set.light ? '#faf9ff' : '#000000';
+}
+function render(quiet) {
+  if (!quiet) drawNav();
+  applyLanguage();
+  const v = $('#view');
+  const map = { home: () => vList('all'), app: () => vList('app'), fav: vFav, pub: vPub, set: vSet };
+  v.innerHTML = (map[route] || map.home)();
+  if (quiet) $$('.enter', v).forEach(e => e.classList.remove('enter'));
+}
+
+function list(opts = {}) {
+  const q = F.q.trim().toLowerCase();
+  const { onlyFavs = false, limit = 0 } = opts;
+  let r = S.apps.filter(a => a.type === 'app' && a.status === 'published');
+  if (onlyFavs) r = r.filter(a => isFav(a.id));
+  if (F.cat) r = r.filter(a => (a.category || 'Sonstiges') === F.cat);
+  if (q) r = r.filter(a => [a.name, a.tagline, a.ownerName, a.category, ...(a.tags || [])].join(' ').toLowerCase().includes(q));
+  const o = { new: (a, b) => b.created - a.created, pop: (a, b) => b.downloads - a.downloads, az: (a, b) => a.name.localeCompare(b.name) };
+  r = r.sort(o[F.sort] || o.new);
+  return limit ? r.slice(0, limit) : r;
+}
+
+const card = (a, i) => `<article class="card enter" style="--i:${Math.min(i, 10) + 2}" data-id="${esc(a.id)}" tabindex="0" role="button" aria-label="${esc(a.name)}">
+  <button class="fav-btn${isFav(a.id) ? ' on' : ''}" data-fav="${esc(a.id)}" aria-label="Favorite">${ic('heart')}</button>
+  <div class="ico" style="--c:${esc(a.color)}">${imageMarkup(a)}</div>
+  <div class="meta"><h3>${esc(a.name)}</h3><p>${esc(a.tagline)}</p>
+  <div class="tags"><span class="tag">App</span>${a.category ? `<span class="tag ghost">${esc(t('cat.' + a.category) || a.category)}</span>` : ''}<span class="tag ghost">v${esc(a.version)}</span></div></div>
+  <button class="btn sm get" data-get="${esc(a.id)}" aria-label="${t('detail.download')}">${ic('dl')}</button>
+</article>`;
+
+function catChips() {
+  return `<div class="chips enter" style="--i:1;margin-bottom:14px">
+    <button class="btnchip${!F.cat ? ' on' : ''}" data-cat="">${t('list.all_cats')}</button>
+    ${CATEGORIES.map(c => `<button class="btnchip${F.cat === c ? ' on' : ''}" data-cat="${esc(c)}">${esc(t('cat.' + c) || c)}</button>`).join('')}
+  </div>`;
+}
+
+function vList(type) {
+  const r = list();
+  const trending = list({ limit: 0 }).slice().sort((a, b) => (b.downloads + b.views) - (a.downloads + a.views)).slice(0, 4);
+  const head = type === 'all' || route === 'home'
+    ? `<div class="hero enter"><div class="brand"><div class="logo">V</div><span class="mu" style="font-weight:700;letter-spacing:.04em;font-size:13px;text-transform:uppercase">${t('hero.brand')}</span></div>
+      <h1>${t('hero.title')}</h1>
+      <p>${t('hero.desc')}</p>
+      <div class="btns"><button class="btn" data-go="pub">${ic('plus')}${t('hero.publish')}</button>
+      ${window.matchMedia('(display-mode: standalone)').matches ? '' : `<button class="btn ghost" data-pwa>${t('hero.homescreen')}</button>`}</div></div>`
+    : `<h1 class="h enter">${t('list.apps')}</h1>`;
+  const trend = route === 'home' && !F.q && !F.cat && trending.length
+    ? `<h2 class="sec-title enter" style="--i:1">${t('list.trending')}</h2><div class="grid enter" style="--i:2">${trending.map((a, i) => card(a, i)).join('')}</div><h2 class="sec-title enter" style="--i:3">${t('list.all_apps')}</h2>`
+    : '';
+  const countStr = r.length === 1 ? t('list.count', { n: r.length }) : t('list.count_plural', { n: r.length });
+  return head + catChips() + `<div class="bar enter" style="--i:1"><span class="mu">${countStr}</span>
+    <select id="sort" aria-label="Sort"><option value="new"${F.sort === 'new' ? ' selected' : ''}>${t('list.sort_new')}</option><option value="pop"${F.sort === 'pop' ? ' selected' : ''}>${t('list.sort_pop')}</option><option value="az"${F.sort === 'az' ? ' selected' : ''}>${t('list.sort_az')}</option></select></div>
+    ${trend}<div class="grid">${r.length ? r.map((a, i) => card(a, i)).join('') : `<div class="empty enter"><p>${t('list.empty', { filter: (F.cat || F.q) ? t('list.empty_filter') : '' })}</p><button class="btn sm" data-go="pub">${t('list.upload_btn')}</button></div>`}</div>`;
+}
+
+function vFav() {
+  const r = list({ onlyFavs: true });
+  return `<h1 class="h enter">${t('list.favs_title')}</h1>
+    <div class="bar enter" style="--i:1"><span class="mu">${t('list.favs_count', { n: r.length })}</span></div>
+    <div class="grid">${r.length ? r.map((a, i) => card(a, i)).join('') : `<div class="empty enter"><p>${t('list.favs_empty')}</p><button class="btn sm" data-go="home">${t('list.discover')}</button></div>`}</div>`;
+}
+
+function vPub() {
+  const m = mine();
+  const chk = [t('pub.check1'), t('pub.check2'), t('pub.check3'), t('pub.check4'), t('pub.check5')].map(txt => `<li>${txt}</li>`).join('');
+  const items = m.map(a => `<div class="item"><div class="ico sm" style="--c:${esc(a.color)}">${imageMarkup(a)}</div><div class="meta"><h3>${esc(a.name)} <span class="tag ghost">${a.status === 'draft' ? t('pub.draft') : t('pub.live_tag')}</span></h3><p>v${esc(a.version)} · ${a.downloads} ${t('pub.downloads')}</p></div>
+    <button class="icon-btn" data-edit="${esc(a.id)}" aria-label="Edit">${ic('edit')}</button>
+    <button class="icon-btn danger" data-del="${esc(a.id)}" aria-label="Delete">${ic('trash')}</button></div>`).join('');
+  const stats = `<div class="stats enter" style="--i:0">
+    <div class="stat"><b>${m.length}</b><span>${t('pub.entries')}</span></div>
+    <div class="stat"><b>${m.reduce((s, a) => s + a.downloads, 0)}</b><span>${t('pub.downloads')}</span></div>
+    <div class="stat"><b>${m.reduce((s, a) => s + a.views, 0)}</b><span>${t('pub.views')}</span></div>
+    <div class="stat"><b>${m.filter(a => a.status === 'published').length}</b><span>${t('pub.live')}</span></div></div>`;
+  return `<div class="row-h enter"><h1 class="h">${t('pub.title')}</h1><button class="btn sm" data-new>${ic('plus')}${t('pub.new')}</button></div>
+  ${stats}
+  ${S.session ? '' : `<div class="note enter" style="--i:2"><span>${t('pub.login_note')}</span><button class="btn sm" data-auth>${t('pub.login_btn')}</button></div>`}
+  ${m.length ? `<div class="list">${items}</div>` : (S.session ? `<div class="empty enter" style="--i:2"><p>${t('pub.empty')}</p></div>` : '')}
+  <section class="card-s enter" style="--i:3"><h3>${t('pub.checklist')}</h3><ul class="chk">${chk}</ul></section>`;
+}
+
+function vSet() {
+  const s = S.set, p = s.profile, ses = S.session, c = CONFIG.creator;
+  const sec = (title, sub, body, i) => `<section class="card-s enter" style="--i:${i}"><h3>${title}</h3><p class="mu">${sub}</p>${body}</section>`;
+  const row = (l, h, c) => `<div class="srow"><div><b>${l}</b>${h ? `<small>${h}</small>` : ''}</div>${c}</div>`;
+  const tg = (k, l, h) => row(l, h, `<label class="tg"><input type="checkbox" data-set="${k}"${s[k] ? ' checked' : ''} aria-label="${l}"><i></i></label>`);
+  const inp = (k, l, ph, typ = 'text') => `<label class="fld"><span>${l}</span><input data-set="profile.${k}" type="${typ}" value="${esc(p[k])}" placeholder="${esc(ph)}"></label>`;
+  const lic = LICENSES.map(l => `<option${s.license === l ? ' selected' : ''}>${l}</option>`).join('');
+  const langOpts = LANGUAGES.map(l => `<option value="${l.code}"${s.lang === l.code ? ' selected' : ''}>${l.native} (${l.name})</option>`).join('');
+  return `<h1 class="h enter">${t('set.title')}</h1>` +
+    sec(t('set.account'), ses ? `${esc(ses.name)}, ${ses.type === 'guest' ? t('set.guest') : esc(ses.email)}` : t('set.not_logged'),
+      ses ? `<div class="btns">${ses.type === 'guest' ? `<button class="btn sm" data-auth>${t('set.create_email')}</button>` : ''}<button class="btn sm ghost" data-out>${ic('out')}${t('set.logout')}</button><button class="btn sm ghost danger" data-delacc>${t('set.delete_account')}</button></div>` : `<button class="btn sm" data-auth>${t('set.login')}</button>`, 1) +
+    sec(t('set.profile'), t('set.profile_desc'),
+      inp('name', t('set.display_name'), t('set.display_name_ph')) +
+      `<label class="fld"><span>${t('set.about')}</span><textarea data-set="profile.bio" rows="2" maxlength="200">${esc(p.bio)}</textarea></label>` +
+      inp('gh', t('set.github'), 'octocat') +
+      inp('web', t('set.website'), 'https://', 'url') +
+      inp('mail', t('set.support_email'), 'support@example.com', 'email') +
+      inp('donate', t('set.donate'), 'https://', 'url'), 2) +
+    sec(t('set.defaults'), t('set.defaults_desc'),
+      row(t('set.default_license'), '', `<select data-set="license" aria-label="${t('set.default_license')}">${lic}</select>`) +
+      row(t('set.default_status'), '', `<select data-set="status" aria-label="${t('set.default_status')}"><option value="published"${s.status === 'published' ? ' selected' : ''}>${t('set.status_published')}</option><option value="draft"${s.status === 'draft' ? ' selected' : ''}>${t('set.status_draft')}</option></select>`) +
+      `<div class="srow col"><b>${t('set.default_platforms')}</b><div class="chips">${PLATFORMS.map(x => `<button class="chip btnchip${s.platforms.includes(x) ? ' on' : ''}" data-plat="${x}">${t('plat.' + x) || x}</button>`).join('')}</div></div>` +
+      tg('needRepo', t('set.need_repo'), t('set.need_repo_desc')) +
+      tg('needLog', t('set.need_log'), t('set.need_log_desc')), 3) +
+    sec(t('set.appearance'), '',
+      `<div class="srow col"><b>${t('set.accent')}</b><div class="sw">${Object.entries(ACCENTS).map(([n, c]) => `<button class="swatch${s.accent === c ? ' on' : ''}" style="--c:${c}" data-acc="${c}" aria-label="${n}"></button>`).join('')}</div></div>` +
+      tg('light', t('set.light'), t('set.light_desc')) +
+      tg('reduce', t('set.reduce'), t('set.reduce_desc')) +
+      tg('compact', t('set.compact'), t('set.compact_desc')), 4) +
+    sec(t('set.language'), t('set.language_desc'),
+      `<div class="srow"><div><b>${t('set.language')}</b></div>
+        <select data-set="lang" aria-label="${t('set.language')}" style="min-width:180px">${langOpts}</select>
+      </div>`, 5) +
+    sec(t('set.data'), t('set.data_desc'),
+      `<div class="btns"><button class="btn sm" data-exp>${t('set.export')}</button><label class="btn sm ghost">${t('set.import')}<input type="file" accept="application/json" id="imp" hidden></label><button class="btn sm ghost danger" data-wipe>${t('set.wipe')}</button></div>`, 6) +
+    sec(t('set.about_title'), t('set.version', { name: CONFIG.name, version: CONFIG.version }),
+      `<div class="btns"><a class="btn sm ghost" href="${esc(CONFIG.repo)}" target="_blank" rel="noopener noreferrer">${t('set.github_link')}</a></div>`, 7) +
+    sec(t('set.creator'), okUrl(c.donate) ? t('set.creator_sub') : '',
+      `<div class="who"><div class="av">${esc((c.name || '?')[0].toUpperCase())}</div><div><h4>${esc(c.name)}</h4><p>${esc(c.bio)}</p></div></div>` +
+      `<div class="btns">${c.gh ? `<a class="btn sm ghost" href="https://github.com/${encodeURIComponent(c.gh)}" target="_blank" rel="noopener noreferrer">${t('set.creator_gh')}</a>` : ''}${okUrl(c.donate) ? `<a class="btn sm" href="${esc(c.donate)}" target="_blank" rel="noopener noreferrer">${ic('heart')}${t('set.creator_donate')}</a>` : ''}</div>`, 8);
+}
+
+/* ---------- Sheets ---------- */
+function openSheet(h) {
+  const m = $('#modal');
+  m.innerHTML = `<div class="sheet" role="dialog" aria-modal="true">${h}</div>`;
+  m.hidden = false;
+  requestAnimationFrame(() => requestAnimationFrame(() => m.classList.add('show')));
+  setTimeout(() => $('input:not([type=radio]):not([type=checkbox])', m)?.focus({ preventScroll: true }), 300);
+}
+function closeSheet() { const m = $('#modal'); m.classList.remove('show'); setTimeout(() => { if (!m.classList.contains('show')) m.hidden = true }, 400) }
+
+function ghRepoPath(url) {
+  const m = (url || '').match(/github\.com\/([^\/]+)\/([^\/?#]+)/i);
+  return m ? `${m[1]}/${m[2].replace(/\.git$/, '')}` : null;
+}
+
+async function loadStars(el, repoUrl) {
+  const path = ghRepoPath(repoUrl); if (!path || !el) return;
+  try {
+    const r = await fetch(`https://api.github.com/repos/${path}`, { headers: { Accept: 'application/vnd.github+json' } });
+    if (!r.ok) return;
+    const d = await r.json();
+    el.innerHTML = `${ic('star')} ${t('detail.stars', { n: d.stargazers_count.toLocaleString() })}`;
+  } catch { }
+}
+
+function detail(id) {
+  const a = S.apps.find(x => x.id === id); if (!a) return;
+  a.views++; save('apps');
+  const shots = (a.screenshots || []).filter(okImage);
+  openSheet(`<div class="sh-h"><div class="ico" style="--c:${esc(a.color)}">${imageMarkup(a)}</div><div class="meta"><h2>${esc(a.name)}</h2><p>${t('detail.from', { name: esc(a.ownerName) })}</p></div>
+  <button class="icon-btn${isFav(a.id) ? ' on' : ''}" data-fav="${esc(a.id)}" aria-label="Favorite">${ic('heart')}</button>
+  <button class="icon-btn" data-x aria-label="Close">${ic('x')}</button></div>
+  <div class="tags">${['App', t('cat.' + (a.category || 'Sonstiges')) || a.category, 'v' + a.version, a.license, ...(a.platforms || []).map(p => t('plat.' + p) || p), ...(a.tags || [])].filter(Boolean).map(txt => `<span class="tag">${esc(txt)}</span>`).join('')}</div>
+  ${a.repo && ghRepoPath(a.repo) ? `<p class="gh-stars" id="ghst" style="margin-top:10px">GitHub …</p>` : ''}
+  <p class="lead">${esc(a.desc || a.tagline)}</p>
+  ${shots.length ? `<div class="shots">${shots.map(u => `<img src="${esc(u)}" alt="Screenshot" loading="lazy" referrerpolicy="no-referrer">`).join('')}</div>` : ''}
+  ${a.changelog ? `<h4>${t('detail.changelog', { version: esc(a.version) })}</h4><p class="mu pre">${esc(a.changelog)}</p>` : ''}
+  <div class="acts">
+    <button class="btn" data-get="${esc(a.id)}">${ic('dl')}${t('detail.download')}</button>
+    ${okUrl(a.repo) ? `<a class="btn ghost" href="${esc(a.repo)}" target="_blank" rel="noopener noreferrer">${t('detail.source')}</a>` : ''}
+    <button class="btn ghost" data-share="${esc(a.id)}">${ic('share')}${t('detail.share')}</button>
+    <button class="btn ghost danger" data-report="${esc(a.id)}">${ic('flag')}${t('detail.report')}</button>
+  </div>`);
+  if (a.repo) loadStars($('#ghst'), a.repo);
+}
+
+function dl(id) {
+  const a = S.apps.find(x => x.id === id); if (!a) return;
+  if (!okUrl(a.download)) return toast(t('toast.no_download'));
+  a.downloads++; save('apps');
+
+  // Hintergrund-Download über unsichtbaren Link (bleibt im Store)
+  const link = document.createElement('a');
+  link.href = a.download;
+  const ext = a.download.toLowerCase().includes('.apk') ? '.apk' : '';
+  link.download = (a.name || 'app').replace(/[^a-z0-9._-]/gi, '_') + ext;
+  link.target = '_blank';
+  link.rel = 'noopener';
+  document.body.appendChild(link);
+  link.click();
+  setTimeout(() => link.remove(), 500);
+
+  showDownloadAnim(a.name || 'App');
+  toast(t('toast.download_start'));
+}
+
+function showDownloadAnim(name) {
+  const old = document.querySelector('.download-overlay');
+  if (old) old.remove();
+  const el = document.createElement('div');
+  el.className = 'download-overlay';
+  el.innerHTML = `<div class="download-card">
+    <div class="dl-icon">⬇️</div>
+    <div class="dl-name">${esc(name)}</div>
+    <div class="dl-sub">Download gestartet</div>
+  </div>`;
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 1800);
+}
+
+function shareApp(id) {
+  const a = S.apps.find(x => x.id === id); if (!a) return;
+  const url = `${location.origin}${location.pathname}#app/${a.id}`;
+  const data = { title: a.name, text: a.tagline || a.name, url };
+  if (navigator.share) navigator.share(data).catch(() => { });
+  else { navigator.clipboard?.writeText(url).then(() => toast(t('toast.link_copied'))).catch(() => toast(url)) }
+}
+
+function reportApp(id) {
+  const a = S.apps.find(x => x.id === id); if (!a) return;
+  const sub = encodeURIComponent(`[Report] ${a.name} (${a.id})`);
+  const body = encodeURIComponent(`App: ${a.name}\nID: ${a.id}\nDownload: ${a.download || '-'}\nRepo: ${a.repo || '-'}\n\nReason:\n`);
+  location.href = `mailto:report@example.com?subject=${sub}&body=${body}`;
+}
+
+function form(id) {
+  if (!S.session) return authSheet();
+  const a = S.apps.find(x => x.id === id) || { type: 'app', platforms: [...S.set.platforms], license: S.set.license, status: S.set.status, color: S.set.accent, version: '1.0.0', tags: [], screenshots: [], category: 'Sonstiges' };
+  const f = (l, n, v, ph = '', typ = 'text', x = '') => `<label class="fld"><span>${l}</span><input name="${n}" type="${typ}" value="${esc(v)}" placeholder="${esc(ph)}" ${x}></label>`;
+  openSheet(`<form id="pf" novalidate><div class="sh-h"><h2>${id ? t('form.edit') : t('form.new')}</h2><button type="button" class="icon-btn" data-x aria-label="Close">${ic('x')}</button></div>
+  ${f(t('form.name'), 'name', a.name || '', t('form.name_ph'), 'text', 'maxlength=40')}
+  ${f(t('form.tagline'), 'tagline', a.tagline || '', t('form.tagline_ph'), 'text', 'maxlength=80')}
+  <label class="fld"><span>${t('form.desc')}</span><textarea name="desc" rows="4" maxlength="2000">${esc(a.desc || '')}</textarea></label>
+  <div class="two">${f(t('form.version'), 'version', a.version, '1.0.0')}<label class="fld"><span>${t('form.license')}</span><select name="license">${LICENSES.map(l => `<option${a.license === l ? ' selected' : ''}>${l}</option>`).join('')}</select></label></div>
+  <label class="fld"><span>${t('form.category')}</span><select name="category">${CATEGORIES.map(c => `<option${(a.category || 'Sonstiges') === c ? ' selected' : ''}>${t('cat.' + c) || c}</option>`).join('')}</select></label>
+  <div class="fld"><span>${t('form.platforms')}</span><div class="chips">${PLATFORMS.map(p => `<label class="chip"><input type="checkbox" name="platforms" value="${p}"${(a.platforms || []).includes(p) ? ' checked' : ''}><span>${t('plat.' + p) || p}</span></label>`).join('')}</div></div>
+  <div class="fld">
+    <span>APK-Datei hochladen (optional – wird automatisch als Download gesetzt)</span>
+    <label class="file-pick">＋ APK auswählen<input id="apkFile" type="file" accept=".apk,application/vnd.android.package-archive"></label>
+    <div id="apkPreview" class="apk-preview" hidden></div>
+    <p class="image-help" id="apkStatus">Max. 50&nbsp;MB. Erfordert E-Mail-Login + Supabase Storage Bucket „apks“ (öffentlich).</p>
+  </div>
+  <div id="downloadField">
+    ${f(t('form.download'), 'download', a.download || '', 'https://', 'url')}
+  </div>
+  ${f(S.set.needRepo ? t('form.repo_req') : t('form.repo'), 'repo', a.repo || '', 'https://github.com/', 'url')}
+  ${f(t('form.tags'), 'tags', (a.tags || []).join(', '), t('form.tags_ph'))}
+  <div class="fld"><span>Screenshots aus der Galerie (bis zu 5, einzeln auswählen)</span>
+    <label class="file-pick">＋ Screenshot auswählen<input id="shotFiles" type="file" accept="image/*"></label>
+    <p class="image-help">Wähle die Bilder nacheinander aus. JPG, PNG oder WebP; sie werden automatisch verkleinert.</p>
+    <div id="shotPreview" class="image-picks"></div>
+  </div>
+  <div class="two">
+    <div class="fld"><span>App-Icon aus der Galerie</span>
+      <label class="file-pick">＋ Icon auswählen<input id="iconFile" type="file" accept="image/*"></label>
+      <p class="image-help">Quadratisches Bild sieht am besten aus.</p>
+      <img id="iconPreview" class="icon-preview" src="${a.iconImage ? esc(a.iconImage) : ''}" alt="Icon-Vorschau" ${a.iconImage ? '' : 'hidden'}>
+      <button type="button" class="btn sm ghost" id="removeIcon" style="margin-top:8px" ${a.iconImage ? '' : 'hidden'}>Icon entfernen</button>
+    </div>
+    <div>
+      <label class="fld"><span>${t('form.color')}</span><input name="color" type="color" value="${esc(a.color || '#8b5cf6')}"></label>
+    </div>
+  </div>
+  <label class="fld"><span>${S.set.needLog ? t('form.changelog_req') : t('form.changelog')}</span><textarea name="changelog" rows="3">${esc(a.changelog || '')}</textarea></label>
+  <label class="fld"><span>${t('form.visibility')}</span><select name="status"><option value="published"${a.status === 'published' ? ' selected' : ''}>${t('form.status_pub')}</option><option value="draft"${a.status === 'draft' ? ' selected' : ''}>${t('form.status_draft')}</option></select></label>
+  <label class="ck"><input type="checkbox" name="ok"><span>${t('form.rights')}</span></label>
+  <p class="err" id="err"></p><button class="btn wide">${id ? t('form.save') : t('form.publish')}</button></form>`);
+  let selectedShots = [...(a.screenshots || [])].filter(okImage).slice(0,5);
+  let selectedIcon = a.iconImage || '';
+  const paintShotPreview = () => {
+    const box = $('#shotPreview');
+    if (!box) return;
+    box.innerHTML = selectedShots.map((src,i) => `<div class="image-pick"><img src="${esc(src)}" alt="Screenshot ${i+1}"><button type="button" data-remove-shot="${i}" aria-label="Screenshot entfernen">×</button></div>`).join('');
+  };
+  paintShotPreview();
+  $('#shotFiles').onchange = async ev => {
+    const file = ev.target.files?.[0];
+    if (!file) return;
+    if (selectedShots.length >= 5) { toast('Maximal 5 Screenshots möglich.'); ev.target.value = ''; return; }
+    try {
+      const image = await compressImage(file, 1200, .68);
+      selectedShots.push(image);
+      paintShotPreview();
+    } catch(err) { toast(err.message || 'Bild konnte nicht hinzugefügt werden.'); }
+    ev.target.value = '';
+  };
+  $('#iconFile').onchange = async ev => {
+    const file = ev.target.files?.[0]; if (!file) return;
+    try {
+      selectedIcon = await compressImage(file, 512, .72);
+      $('#iconPreview').src = selectedIcon; $('#iconPreview').hidden = false; $('#removeIcon').hidden = false;
+    } catch(err) { toast(err.message || 'Icon konnte nicht geladen werden.'); }
+    ev.target.value = '';
+  };
+  $('#removeIcon').onclick = () => {
+    selectedIcon = ''; $('#iconPreview').removeAttribute('src'); $('#iconPreview').hidden = true; $('#removeIcon').hidden = true;
+  };
+  $('#shotPreview').onclick = ev => {
+    const b = ev.target.closest('[data-remove-shot]');
+    if (!b) return;
+    selectedShots.splice(Number(b.dataset.removeShot),1); paintShotPreview();
+  };
+
+  let selectedApk = null;
+  const apkInput = $('#apkFile');
+  const apkStatus = $('#apkStatus');
+  const downloadField = $('#downloadField');
+  const apkPreview = $('#apkPreview');
+  const renderApkPreview = (file) => {
+    if (!apkPreview) return;
+    if (!file) { apkPreview.hidden = true; apkPreview.innerHTML = ''; return; }
+    const size = (file.size / 1024 / 1024).toFixed(1);
+    apkPreview.innerHTML = `
+      <div class="apk-icon">📦</div>
+      <div class="apk-meta">
+        <div class="apk-name">${esc(file.name)}</div>
+        <div class="apk-size">${size} MB</div>
+      </div>
+      <button type="button" id="removeApk" aria-label="APK entfernen">×</button>
+    `;
+    apkPreview.hidden = false;
+    $('#removeApk').onclick = () => {
+      selectedApk = null;
+      apkInput.value = '';
+      renderApkPreview(null);
+      apkStatus.textContent = 'Max. 50 MB. Erfordert E-Mail-Login + Supabase Storage Bucket „apks“ (öffentlich).';
+      if (downloadField) downloadField.hidden = false;
+    };
+  };
+  if (apkInput) {
+    apkInput.onchange = () => {
+      const file = apkInput.files?.[0];
+      if (!file) { 
+        selectedApk = null; 
+        renderApkPreview(null);
+        apkStatus.textContent = 'Max. 50 MB. Erfordert E-Mail-Login + Supabase Storage Bucket „apks“ (öffentlich).'; 
+        if (downloadField) downloadField.hidden = false;
+        return; 
+      }
+      if (file.size > 50 * 1024 * 1024) { toast('APK ist größer als 50 MB.'); apkInput.value = ''; selectedApk = null; renderApkPreview(null); return; }
+      selectedApk = file;
+      renderApkPreview(file);
+      apkStatus.textContent = 'Download-Link wird automatisch gesetzt.';
+      if (downloadField) downloadField.hidden = true;
+    };
+  }
+
+  $('#pf').onsubmit = async e => {
+    e.preventDefault();
+    const d = new FormData(e.target), g = n => (d.get(n) || '').trim(), er = m => { $('#err').textContent = m };
+    if (!g('name') || !g('tagline') || !g('version')) return er(t('form.err_required'));
+
+    let downloadUrl = g('download');
+    if (selectedApk) {
+      // Sicherstellen, dass Supabase geladen ist
+      if (!sb) await loadSupabaseLib();
+      if (!sb) {
+        return er('Supabase konnte nicht geladen werden (CDN blockiert?). Brave Shields für diese Seite ausschalten und neu laden.');
+      }
+      // Session nochmal frisch holen
+      try {
+        const { data: { session } } = await sb.auth.getSession();
+        if (session?.user) {
+          S.session = { ...(S.session || {}), type: 'email', id: session.user.id, name: session.user.email };
+          save('session');
+        }
+      } catch (e) { console.error(e); }
+
+      // Upload trotzdem versuchen (auch wenn Session-Typ unklar ist)
+      try {
+        apkStatus.textContent = 'Lade APK hoch …';
+        const appIdForPath = id || uid();
+        const path = `${S.session.id}/${appIdForPath}.apk`;
+        const { data: upData, error: upErr } = await sb.storage
+          .from('apks')
+          .upload(path, selectedApk, { upsert: true, contentType: 'application/vnd.android.package-archive' });
+        if (upErr) throw upErr;
+        const { data: pub } = sb.storage.from('apks').getPublicUrl(path);
+        downloadUrl = pub.publicUrl;
+      } catch (err) {
+        console.error(err);
+        return er('APK-Upload fehlgeschlagen: ' + (err.message || err) + ' (Prüfe Bucket „apks“ und Policy)');
+      }
+    } else if (!okUrl(downloadUrl)) {
+      return er(t('form.err_download'));
+    }
+
+    if (!okUrl(downloadUrl)) return er(t('form.err_download'));
+    if (S.set.needRepo && !okUrl(g('repo'))) return er(t('form.err_repo'));
+    if (g('repo') && !okUrl(g('repo'))) return er(t('form.err_repo_invalid'));
+    if (S.set.needLog && !g('changelog')) return er(t('form.err_changelog'));
+    if (!d.get('ok')) return er(t('form.err_rights'));
+    const shots = selectedShots.slice(0, 5);
+    // Map category back to internal key if needed
+    let cat = g('category');
+    const catKey = CATEGORIES.find(c => (t('cat.' + c) || c) === cat) || cat;
+    const o = { type: 'app', name: g('name'), tagline: g('tagline'), desc: g('desc'), version: g('version'), license: g('license'), category: catKey || 'Sonstiges', platforms: d.getAll('platforms'), download: downloadUrl, repo: g('repo'), tags: g('tags').split(',').map(txt => txt.trim()).filter(Boolean).slice(0, 8), screenshots: shots, iconImage: selectedIcon, color: g('color'), changelog: g('changelog'), status: g('status'), updated: Date.now() };
+    const appId = id || uid();
+    const ownerId = S.session.id;
+    const ownerName = S.set.profile.name || S.session.name || 'Unbekannt';
+
+    if (id) Object.assign(a, o);
+    else S.apps.unshift({ ...a, ...o, id: appId, owner: ownerId, ownerName, created: Date.now(), views: 0, downloads: 0 });
+
+    // In Supabase speichern (wenn verfügbar und eingeloggt)
+    if (sb && S.session?.type === 'email') {
+      try {
+        const row = {
+          id: appId,
+          owner: ownerId,
+          name: o.name,
+          tagline: o.tagline,
+          description: o.desc,
+          version: o.version,
+          download: o.download,
+          repo: o.repo || null,
+          changelog: o.changelog || null,
+          license: o.license,
+          platforms: o.platforms,
+          category: o.category,
+          status: o.status,
+          color: o.color,
+          icon_image: o.iconImage || null,
+          screenshots: o.screenshots,
+          downloads: id ? (a.downloads || 0) : 0,
+          views: id ? (a.views || 0) : 0,
+          updated_at: new Date().toISOString()
+        };
+        if (!id) row.created_at = new Date().toISOString();
+
+        const { error } = await sb.from('apps').upsert(row);
+        if (error) {
+          console.error('Supabase save error:', error);
+          toast('Lokal gespeichert, aber Online-Speichern fehlgeschlagen: ' + (error.message || ''));
+        }
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    save('apps'); closeSheet(); render(); toast(id ? t('toast.saved') : t('toast.published'));
+  };
+}
+
+/* ---------- Anmeldung ---------- */
+async function sha(s) { try { return [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))].map(b => b.toString(16).padStart(2, '0')).join('') } catch { return 'x' + [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) | 0, 7) } }
+function login(s) { S.session = s; save('session'); closeSheet(); drawUser(); render(); toast(s.type === 'guest' ? t('toast.guest') : t('toast.welcome', { name: s.name })) }
+async function logout() {
+  if (S.session?.type === 'guest' && !confirm(t('confirm.logout_guest'))) return;
+  if (sb && S.session?.type === 'email') {
+    try { await sb.auth.signOut(); } catch (e) { console.error(e); }
+  }
+  S.session = null; save('session'); drawUser(); render(); toast(t('toast.logout'));
+}
+function authSheet() {
+  openSheet(`<div class="sh-h"><h2>${t('auth.welcome', { name: CONFIG.name })}</h2><button class="icon-btn" data-x aria-label="Close">${ic('x')}</button></div>
+  <p class="mu">${t('auth.desc')}</p>
+  ${S.session ? '' : `<button class="btn wide" id="guest">${ic('user')}${t('auth.guest')}</button><div class="or"><span>${t('auth.or_email')}</span></div>`}
+  <div class="seg" id="am"><label><input type="radio" name="m" value="in" checked><span>${t('auth.login')}</span></label><label><input type="radio" name="m" value="up"><span>${t('auth.register')}</span></label></div>
+  <form id="af" class="in" novalidate><label class="fld up-only"><span>${t('auth.name')}</span><input name="name" autocomplete="nickname" maxlength="30"></label><label class="fld"><span>${t('auth.email')}</span><input name="email" type="email" autocomplete="email"></label><label class="fld"><span>${t('auth.password')}</span><input name="pw" type="password" autocomplete="current-password"></label><p class="err" id="err"></p><button class="btn wide ghost">${t('auth.continue')}</button></form>
+  <p class="mu small">${t('auth.note')}</p>`);
+  const g = $('#guest');
+  if (g) g.onclick = () => login({ type: 'guest', id: 'g' + uid(), name: 'Guest-' + Math.floor(1000 + Math.random() * 9000) });
+  $$('#am input').forEach(r => r.onchange = () => { $('#af').className = r.value });
+  $('#af').onsubmit = async e => {
+    e.preventDefault();
+    const d = new FormData(e.target), em = d.get('email').trim().toLowerCase(), pw = d.get('pw'), up = $('#af').className === 'up', er = m => { $('#err').textContent = m };
+    if (!/^\S+@\S+\.\S+$/.test(em)) return er(t('auth.err_email'));
+    if (pw.length < 6) return er(t('auth.err_pw'));
+
+    // Supabase Auth (wenn verfügbar)
+    if (sb) {
+      try {
+        if (up) {
+          const n = (d.get('name') || '').trim() || em.split('@')[0];
+          const { data, error } = await sb.auth.signUp({
+            email: em,
+            password: pw,
+            options: { data: { name: n } }
+          });
+          if (error) return er(error.message || t('auth.err_exists'));
+          if (data.user) {
+            login({ type: 'email', id: data.user.id, name: n, email: em });
+          } else {
+            er('Bitte bestätige deine E-Mail (falls aktiviert).');
+          }
+        } else {
+          const { data, error } = await sb.auth.signInWithPassword({ email: em, password: pw });
+          if (error) return er(error.message || t('auth.err_wrong'));
+          const u = data.user;
+          const name = u.user_metadata?.name || em.split('@')[0];
+          login({ type: 'email', id: u.id, name, email: em });
+        }
+        return;
+      } catch (err) {
+        console.error(err);
+        return er('Login fehlgeschlagen. Bitte später erneut versuchen.');
+      }
+    }
+
+    // Fallback: lokaler Login (ohne Supabase)
+    const h = await sha(em + ':' + pw), u = S.users[em];
+    if (up) {
+      if (u) return er(t('auth.err_exists'));
+      const n = (d.get('name') || '').trim() || em.split('@')[0], id = 'u' + uid();
+      if (S.session?.type === 'guest') { S.apps.forEach(a => { if (a.owner === S.session.id) a.owner = id }); save('apps') }
+      S.users[em] = { id, name: n, email: em, h }; save('users');
+      login({ type: 'email', id, name: n, email: em });
+    } else {
+      if (!u || u.h !== h) return er(t('auth.err_wrong'));
+      login({ type: 'email', id: u.id, name: u.name, email: em });
+    }
+  };
+}
+
+/* ---------- Daten ---------- */
+function exportData() {
+  const b = new Blob([JSON.stringify({ app: CONFIG.name, settings: S.set, apps: mine(), favs: S.favs }, null, 2)], { type: 'application/json' }), a = document.createElement('a');
+  a.href = URL.createObjectURL(b); a.download = 'violet-store-backup.json'; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000); toast(t('toast.export'));
+}
+function setPath(k, v) {
+  const p = k.split('.'); let o = S.set; while (p.length > 1) o = o[p.shift()]; o[p[0]] = v; save('set');
+  if (k === 'lang') {
+    applyLanguage();
+    render();
+    toast(t('toast.lang_changed'));
+  } else {
+    applyTheme();
+  }
+}
+function toast(m) {
+  const el = document.createElement('div'); el.className = 'toast'; el.textContent = m; $('#toasts').append(el);
+  setTimeout(() => { el.classList.add('out'); el.addEventListener('animationend', () => el.remove()) }, 2600);
+}
+
+function setupPwa() {
+  const manifest = {
+    name: CONFIG.name, short_name: 'Violet', start_url: '.', display: 'standalone',
+    background_color: '#000000', theme_color: '#8b5cf6',
+    icons: [{ src: 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><rect width="128" height="128" rx="28" fill="#8b5cf6"/><text x="64" y="84" text-anchor="middle" font-size="72" font-family="system-ui" font-weight="800" fill="#fff">V</text></svg>`), sizes: '128x128', type: 'image/svg+xml' }]
+  };
+  const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+  let link = $('link[rel=manifest]');
+  if (!link) { link = document.createElement('link'); link.rel = 'manifest'; document.head.appendChild(link) }
+  link.href = URL.createObjectURL(blob);
+}
+
+/* ---------- Ereignisse ---------- */
+const H = {
+  '[data-get]': t => dl(t.dataset.get),
+  '[data-go]': t => { location.hash = t.dataset.go },
+  '[data-new]': () => form(),
+  '[data-edit]': t => form(t.dataset.edit),
+  '[data-del]': t => { if (confirm(t('confirm.delete_entry'))) { S.apps = S.apps.filter(a => a.id !== t.dataset.del); save('apps'); render(); toast(t('toast.deleted')) } },
+  '[data-auth]': () => authSheet(),
+  '[data-out]': () => logout(),
+  '[data-delacc]': () => {
+    if (!confirm(t('confirm.delete_account'))) return;
+    const s = S.session; S.apps = S.apps.filter(a => a.owner !== s.id); if (s.email) delete S.users[s.email]; S.session = null;
+    ['apps', 'users', 'session'].forEach(k => save(k)); drawUser(); render(); toast(t('toast.account_deleted'));
+  },
+  '[data-plat]': t => { const a = S.set.platforms, p = t.dataset.plat; S.set.platforms = a.includes(p) ? a.filter(x => x !== p) : [...a, p]; save('set'); t.classList.toggle('on') },
+  '[data-acc]': t => { setPath('accent', t.dataset.acc); $$('.swatch').forEach(s => s.classList.toggle('on', s === t)) },
+  '[data-exp]': () => exportData(),
+  '[data-wipe]': () => { if (confirm(t('confirm.wipe'))) { Object.keys(localStorage).filter(k => k.startsWith('vs:')).forEach(k => localStorage.removeItem(k)); location.hash = ''; location.reload() } },
+  '[data-x]': () => closeSheet(),
+  '[data-fav]': t => { t.stopPropagation(); toggleFav(t.dataset.fav); t.classList.toggle('on', isFav(t.dataset.fav)); if (route === 'fav') render(); toast(isFav(t.dataset.fav) ? t('toast.fav_add') : t('toast.fav_remove')) },
+  '[data-share]': t => shareApp(t.dataset.share),
+  '[data-report]': t => reportApp(t.dataset.report),
+  '[data-cat]': t => { F.cat = t.dataset.cat || ''; render(true) },
+  '[data-pwa]': () => toast(t('toast.pwa')),
+  '.card[data-id]': t => detail(t.dataset.id)
+};
+document.addEventListener('click', e => {
+  for (const k in H) { const t = e.target.closest(k); if (t) { e.preventDefault(); H[k](t); break } }
+});
+document.addEventListener('input', e => {
+  const t = e.target;
+  if (t.id === 'q') { F.q = t.value; if (['home', 'app', 'fav'].includes(route)) render(true); else location.hash = 'home' }
+  else if (t.id === 'sort') { F.sort = t.value; render(true) }
+  else if (t.dataset.set) setPath(t.dataset.set, t.type === 'checkbox' ? t.checked : t.value);
+});
+document.addEventListener('change', e => {
+  if (e.target.id !== 'imp') return;
+  const f = e.target.files[0]; if (!f) return;
+  f.text().then(x => {
+    try {
+      const d = JSON.parse(x);
+      (d.apps || []).forEach(a => { if (a && a.id && a.name && a.type !== 'game' && !S.apps.some(y => y.id === a.id)) S.apps.push({ ...a, type: 'app', platforms: [].concat(a.platforms || []), tags: [].concat(a.tags || []), screenshots: [].concat(a.screenshots || []), owner: S.session?.id || a.owner }) });
+      if (d.settings) Object.assign(S.set, d.settings, { profile: { ...S.set.profile, ...(d.settings.profile || {}) } });
+      if (Array.isArray(d.favs)) { S.favs = [...new Set([...S.favs, ...d.favs])]; save('favs') }
+      save('apps'); save('set'); applyTheme(); applyLanguage(); render(); toast(t('toast.import'));
+    } catch { toast(t('toast.import_err')) }
+  });
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeSheet();
+  if (e.key === 'Enter' && e.target.matches('.card')) detail(e.target.dataset.id);
+});
+$('#modal').addEventListener('click', e => { if (e.target.id === 'modal') closeSheet() });
+$('#userBtn').onclick = () => { if (S.session) location.hash = 'set'; else authSheet() };
+addEventListener('hashchange', () => {
+  const h = location.hash.slice(1);
+  if (h.startsWith('app/')) { const id = h.slice(4); setRoute(); render(); const a = S.apps.find(x => x.id === id); if (a) detail(id); return }
+  setRoute(); render(); $('#view').scrollTop = 0
+});
+
+/* ---------- Start ---------- */
+try {
+  document.title = CONFIG.name + ' | Open-Source Apps';
+  setupPwa();
+  setRoute();
+  applyTheme();
+  applyLanguage();
+  drawUser();
+  render();
+} catch (e) {
+  console.error('Start error:', e);
+}
+
+(function boot() {
+  const splash = $('#splash');
+  const reduce = (S && S.set && S.set.reduce) || matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const showAuth = () => { try { if (!S.session) authSheet() } catch(e){} };
+  // Splash immer ausblenden, auch bei Fehlern
+  const hideSplash = () => {
+    try {
+      splash?.classList.add('hide');
+      setTimeout(() => { try { splash?.remove() } catch(e){} }, 800);
+    } catch(e){}
+  };
+  if (reduce) {
+    hideSplash();
+    setTimeout(showAuth, 200);
+  } else {
+    setTimeout(() => {
+      hideSplash();
+      setTimeout(showAuth, 750);
+    }, 1400);
+  }
+  // Supabase erst nach dem Start laden – blockiert die App nicht
+  setTimeout(async () => {
+    try {
+      await loadSupabaseLib();
+      await restoreSupabaseSession();
+      await loadAppsFromSupabase();
+    } catch(e) { console.error(e) }
+  }, 800);
+})();
+</script>
+</body>
+</html>
